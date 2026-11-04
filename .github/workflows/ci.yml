@@ -1,0 +1,31 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run test
+      - run: bun run typecheck
+      - name: Install into an empty home
+        shell: bash
+        run: |
+          export HOME="$RUNNER_TEMP/home" USERPROFILE="$RUNNER_TEMP/home"
+          mkdir -p "$HOME"
+          bun cli/paq.ts init "$RUNNER_TEMP/packs"
+          bun cli/paq.ts install --packs core
+          bun cli/paq.ts list
+          bun cli/paq.ts doctor
+          test -f "$HOME/.claude/skills/paq/SKILL.md"
+          test -f "$HOME/.agents/skills/paq/SKILL.md"
+          grep -q "## paq" "$HOME/.claude/CLAUDE.md"
