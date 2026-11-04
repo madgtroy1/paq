@@ -25,12 +25,14 @@ paq off ios
 paq select                     # choose the active packs in a checklist
 paq new video "Edit and publish short videos"
 paq delete ios                 # turn it off, untrack its skills, remove its folder
+paq add madgtroy1/packs/video  # copy someone's pack from GitHub (or a git URL, a folder) and track it
+paq untrack video              # keep a pack as yours, without updates from its source
 paq skill find logo            # search every pack by name and description
 paq skill list [pack]          # what each skill does and who can invoke it; --source, --issues for maintenance
 paq skill add owner/repo --skill name --pack design
 paq skill untrack name         # keep a skill as yours, without upstream updates
 paq skill adopt                # file skills another tool installed into a pack
-paq sync                       # pull upstream updates and list what changed; --verbose shows npx output
+paq sync                       # pull updates of tracked packs and skills; --verbose shows npx output
 paq doctor                     # check everything, with a fix for each problem
 ```
 
@@ -38,7 +40,7 @@ Changes apply to the next agent session. Agents learn paq from a rule paq writes
 
 ## Packs
 
-A packs folder holds `packs/<pack>/` and `.skill-lock.json`, the upstream sources of tracked skills.
+A packs folder holds `packs/<pack>/`, `.skill-lock.json` (the upstream sources of tracked skills) and `pack-lock.json` (the source and commit of each pack added with `paq add`). `paq sync` updates both.
 
 ```
 packs/<pack>/
@@ -74,5 +76,7 @@ paq keeps the projects it manages in `~/.agents/projects.json`, so every command
 | Claude | `~/.claude/CLAUDE.md` | the paq rule and the `rules.md` of active packs |
 | Codex | `~/.codex/AGENTS.md`, `~/.codex/hooks.json` | the same rules, and `hooks/codex.json` of active packs |
 | Claude | plugins in `~/.agents/build/claude/` | hooks and mods of active packs |
+
+OpenCode reads the same skills from `~/.agents/skills` and the same rules from `~/.claude/CLAUDE.md`, as long as `~/.config/opencode/AGENTS.md` does not exist.
 
 `~/.claude/settings.json` stays yours: paq only registers its plugins there through `claude plugin install`. Files it replaces are moved to `~/.agents/backup/` first. Settings live in `~/.agents/paq.json`.

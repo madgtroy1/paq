@@ -2,6 +2,7 @@ import type { Command } from "../lib/cli";
 import { pullLock, pushLock } from "../lib/lock";
 import { listPacks } from "../lib/packs";
 import { loadPaths } from "../lib/paths";
+import { updatePacks } from "../lib/remote";
 import { runSetup } from "../lib/requirements";
 import { run, tryCapture } from "../lib/run";
 import { dim, green, plural, yellow } from "../lib/style";
@@ -24,6 +25,7 @@ async function syncSkills(args: string[]): Promise<void> {
   const verbose = args.includes("--verbose");
   await pullLock(paths);
   console.log(dim("Checking upstream sources…"));
+  const packs = await updatePacks(paths);
   const ok = verbose ? await run(update) : (await tryCapture(update)).ok;
   await pushLock(paths);
   await adopt([]);
@@ -31,7 +33,9 @@ async function syncSkills(args: string[]): Promise<void> {
 
   const changed = await changedSkills(paths.root);
   if (!ok) console.log(`${yellow("!")} Some sources could not update. Run \`paq sync --verbose\` to see why.`);
-  if (changed.length === 0) return console.log(`${green("✓")} Every tracked skill matches its upstream.`);
+  if (packs.length > 0) console.log(`${green("✓")} ${plural(packs.length, "pack")} updated: ${packs.join(", ")}`);
+  if (changed.length === 0 && packs.length === 0) return console.log(`${green("✓")} Every tracked pack and skill matches its upstream.`);
+  if (changed.length === 0) return console.log(dim(`Review with \`git -C ${paths.root} diff packs\`, then commit or \`git restore\` what you reject.`));
   console.log(`${green("✓")} ${plural(changed.length, "skill")} changed: ${changed.join(", ")}`);
   console.log(dim(`Review with \`git -C ${paths.root} diff packs\`, then commit or \`git restore\` what you reject.`));
 }
@@ -39,6 +43,6 @@ async function syncSkills(args: string[]): Promise<void> {
 export const sync: Command = {
   name: "sync",
   args: "[--verbose]",
-  summary: "Pull upstream updates of tracked skills into their packs and list what changed to review.",
+  summary: "Pull upstream updates of tracked packs and skills, and list what changed to review.",
   run: syncSkills,
 };

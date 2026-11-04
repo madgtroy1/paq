@@ -16,6 +16,7 @@ export function resolvePaths(home: string, root: string) {
     root,
     packs: join(root, "packs"),
     packsLock: join(root, ".skill-lock.json"),
+    packLock: join(root, "pack-lock.json"),
     engineSkill: join(engine, "skill"),
     agents,
     skills: join(agents, "skills"),

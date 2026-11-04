@@ -6,6 +6,7 @@ import { linkTarget } from "./links";
 import { listPacks } from "./packs";
 import type { Paths } from "./paths";
 import { listProjects } from "./projects";
+import { readPackLock } from "./remote";
 import { renderHooks, renderRules } from "./render";
 import { listSkills } from "./skills";
 
@@ -81,6 +82,10 @@ export async function diagnose(paths: Paths): Promise<Finding[]> {
         findings.push({ area: "projects", level: "warn", message: `${name} is on for the user and in ${project.root}`, fix: `run \`paq off ${name} --scope project\` there` });
       }
     }
+  }
+
+  for (const name of Object.keys((await readPackLock(paths)).packs).filter((pack) => !names.has(pack))) {
+    findings.push({ area: "packs", level: "warn", message: `${name} is tracked in pack-lock.json but its folder is gone`, fix: `run \`paq untrack ${name}\`` });
   }
 
   const rules = await renderRules(active);

@@ -7,9 +7,11 @@ import { writeConfig } from "../lib/config";
 import { untrackSkills } from "../lib/lock";
 import { isUserOnly } from "../lib/manual";
 import { createPack, listPacks, type Pack } from "../lib/packs";
-import { loadPaths } from "../lib/paths";
+import { loadPaths, type Paths } from "../lib/paths";
 import { listProjects, projectRoot, readProjectPacks, writeProjectPacks } from "../lib/projects";
+import { addPack, readPackLock, writePackLock } from "../lib/remote";
 import { installRequirements, runSetup } from "../lib/requirements";
+import { option } from "../lib/run";
 import { bold, cyan, dim, green, plural, red } from "../lib/style";
 
 type Scope = "user" | "project";
@@ -241,9 +243,45 @@ export const packCommands: Command[] = [
         const doomed = known(packs, names);
         await writeConfig(paths, [...active].filter((name) => !names.includes(name)));
         await apply(paths);
-        await untrackSkills(paths, doomed.flatMap((candidate) => candidate.skills), { strict: false });
+        const kept = new Set(packs.filter((candidate) => !doomed.includes(candidate)).flatMap((candidate) => candidate.skills));
+        const orphans = doomed.flatMap((candidate) => candidate.skills).filter((skill) => !kept.has(skill));
+        await untrackSkills(paths, orphans, { strict: false });
         for (const candidate of doomed) await rm(candidate.dir, { recursive: true });
+        await forgetPacks(paths, names);
         console.log(`Deleted ${names.join(", ")}. Commit the repo to keep the change.`);
       },
     },
+    {
+      name: "add",
+      args: "<owner/repo[/pack][@ref] | git URL | folder> [--pack <name>] [--as <name>]",
+      summary: "Copy a pack from GitHub, a git URL or a folder into your packs, and track it for `paq sync`.",
+      run: async ([source, ...rest]) => {
+        if (!source || source.startsWith("--")) throw new UsageError("Give a source.");
+        const paths = await loadPaths();
+        const { name } = await addPack(paths, source, { pack: option(rest, "--pack"), as: option(rest, "--as") });
+        const [added] = (await listPacks(paths)).filter((candidate) => candidate.name === name);
+        console.log(`${green("✓")} ${bold(name)} added from ${source}${added ? `: ${await contents(added)}` : ""}`);
+        console.log(dim(`Turn it on with \`paq on ${name}\`, or \`--scope project\` for this project only.`));
+      },
+    },
+    {
+      name: "untrack",
+      args: "<pack>...",
+      summary: "Stop syncing packs with their source so they become yours to adapt.",
+      run: async (names) => {
+        if (names.length === 0) throw new UsageError("Name at least one pack.");
+        const paths = await loadPaths();
+        const lock = await readPackLock(paths);
+        const untracked = names.filter((name) => lock.packs[name]);
+        if (untracked.length === 0) throw new Error(`${names.join(", ")} not tracked from a source.`);
+        await forgetPacks(paths, untracked);
+        console.log(`No longer synced: ${untracked.join(", ")}`);
+      },
+    },
 ];
+
+async function forgetPacks(paths: Paths, names: string[]): Promise<void> {
+  const lock = await readPackLock(paths);
+  for (const name of names) delete lock.packs[name];
+  await writePackLock(paths, lock);
+}
