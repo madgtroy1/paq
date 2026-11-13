@@ -1,7 +1,7 @@
 import { cp, exists, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { syncClaudePlugins } from "./claude";
-import { writeGenerated } from "./generated";
+import { writeGenerated, writeRules } from "./generated";
 import { ensureLink, linkTarget, removeLink } from "./links";
 import { enforceManual } from "./manual";
 import { listPacks, type Pack } from "./packs";
@@ -111,8 +111,8 @@ export async function applyFiles(paths: Paths): Promise<Pack[]> {
   await enforceManual(packs);
   await syncLinks(paths, packs);
   const rules = await renderRules(active);
-  await writeGenerated(paths, paths.claudeRules, rules);
-  await writeGenerated(paths, paths.codexRules, rules);
+  await writeRules(paths, paths.claudeRules, rules);
+  await writeRules(paths, paths.codexRules, rules);
   await writeGenerated(paths, paths.codexHooks, `${JSON.stringify(await renderHooks(active, "codex"), null, 2)}\n`);
   await applyProjects(paths, packs);
   await buildClaudeMarketplace(paths, packs, await listProjects(paths));

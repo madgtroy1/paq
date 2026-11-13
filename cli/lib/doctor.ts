@@ -4,6 +4,7 @@ import { findLooseSkills } from "./adopt";
 import { readConfig } from "./config";
 import { linkTarget } from "./links";
 import { listPacks } from "./packs";
+import { readBlock } from "./block";
 import type { Paths } from "./paths";
 import { listProjects } from "./projects";
 import { readPackLock } from "./remote";
@@ -26,14 +27,13 @@ async function brokenLinks(paths: Paths): Promise<Finding[]> {
   return findings;
 }
 
-async function editedByHand(paths: Paths, file: string, expected: string): Promise<Finding[]> {
-  const actual = await Bun.file(file).text().catch(() => null);
+function editedByHand(file: string, expected: string, actual: string | null): Finding[] {
   if (actual === expected) return [];
   return [
     {
       area: "generated files",
       level: "warn",
-      message: actual === null ? `${file} is missing` : `${file} differs from what paq generates`,
+      message: actual === null ? `${file} is missing what paq generates` : `${file} differs from what paq generates`,
       fix: "move the change into the pack's rules.md or hooks, then run `paq on <pack>`",
     },
   ];
@@ -89,9 +89,11 @@ export async function diagnose(paths: Paths): Promise<Finding[]> {
   }
 
   const rules = await renderRules(active);
-  findings.push(...(await editedByHand(paths, paths.claudeRules, rules)));
-  findings.push(...(await editedByHand(paths, paths.codexRules, rules)));
-  findings.push(...(await editedByHand(paths, paths.codexHooks, `${JSON.stringify(await renderHooks(active, "codex"), null, 2)}\n`)));
+  for (const file of [paths.claudeRules, paths.codexRules]) {
+    findings.push(...editedByHand(file, rules.trim(), await readBlock(file)));
+  }
+  const hooks = `${JSON.stringify(await renderHooks(active, "codex"), null, 2)}\n`;
+  findings.push(...editedByHand(paths.codexHooks, hooks, await Bun.file(paths.codexHooks).text().catch(() => null)));
 
   const offStandard = (await listSkills(paths)).filter((skill) => !skill.source && skill.issues.length > 0);
   if (offStandard.length > 0) {

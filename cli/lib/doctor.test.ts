@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
-import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { applyFiles } from "./apply";
@@ -46,11 +46,13 @@ test("reports broken links, duplicates, missing requirements and hand edits", as
   await applyFiles(paths);
   await mkdir(paths.claudeSkills, { recursive: true });
   await symlink(join(home, "nowhere"), join(paths.claudeSkills, "lost"));
-  await writeFile(paths.claudeRules, "edited");
+  await writeFile(paths.claudeRules, (await readFile(paths.claudeRules, "utf8")).replace("## paq", "## edited"));
+  await writeFile(paths.codexRules, `my own rules\n\n${await readFile(paths.codexRules, "utf8")}`);
 
   const messages = (await diagnose(paths)).map((finding) => finding.message).join("\n");
   expect(messages).toContain(`broken link ${join(paths.claudeSkills, "lost")}`);
   expect(messages).toContain("skill commit is in dev and ops");
   expect(messages).toContain("dev needs no-such-tool-xyz");
   expect(messages).toContain(`${paths.claudeRules} differs from what paq generates`);
+  expect(messages).not.toContain(paths.codexRules);
 });

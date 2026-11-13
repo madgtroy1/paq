@@ -36,7 +36,7 @@ paq sync                       # pull updates of tracked packs and skills; --ver
 paq doctor                     # check everything, with a fix for each problem
 ```
 
-Changes apply to the next agent session. Agents learn paq from a rule paq writes at the top of `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, and from the `paq` skill it always links.
+Changes apply to the next agent session. Agents learn paq from a rule paq writes in `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, and from the `paq` skill it always links.
 
 ## Packs
 
@@ -79,4 +79,4 @@ paq keeps the projects it manages in `~/.agents/projects.json`, so every command
 
 OpenCode reads the same skills from `~/.agents/skills` and the same rules from `~/.claude/CLAUDE.md`, as long as `~/.config/opencode/AGENTS.md` does not exist.
 
-`~/.claude/settings.json` stays yours: paq only registers its plugins there through `claude plugin install`. Files it replaces are moved to `~/.agents/backup/` first. Settings live in `~/.agents/paq.json`.
+paq writes its rules between `<!-- paq:start -->` and `<!-- paq:end -->` in `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`. `~/.claude/settings.json` stays yours: paq only registers its plugins there through `claude plugin install`. Files it replaces are moved to `~/.agents/backup/` first. Settings live in `~/.agents/paq.json`.
