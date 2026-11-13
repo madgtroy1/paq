@@ -22,7 +22,7 @@ export function parseSource(source: string): PackSource {
 async function packsIn(folder: string): Promise<string[]> {
   const scan = (pattern: string) => Array.fromAsync(new Bun.Glob(pattern).scan({ cwd: folder }));
   const files = [...(await scan("pack.json")), ...(await scan("packs/*/pack.json"))];
-  return files.map((file) => file.replace(/\/?pack\.json$/, "")).sort();
+  return files.map((file) => file.replaceAll("\\", "/").replace(/\/?pack\.json$/, "")).sort();
 }
 
 async function locate(folder: string, wanted: string | null): Promise<string> {
