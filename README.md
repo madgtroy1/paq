@@ -29,7 +29,7 @@ paq init ~/Developer/packs     # create a packs folder, or register an existing 
 paq install                    # link it into ~/.claude, ~/.codex and ~/.agents
 ```
 
-Run the same command again to update. Packs with agents need Developer Mode on Windows (Settings > System > For developers).
+Update with `bun update -g paq-cli`. Packs with agents need Developer Mode on Windows (Settings > System > For developers).
 
 Try the example pack: `paq add madgtroy1/paq/examples/hello`, then `paq on hello`.
 
