@@ -5,6 +5,7 @@ const ran: string[][] = [];
 const root: Command = {
   name: "paq",
   summary: "Agent setup.",
+  version: "1.2.3",
   commands: [
     {
       name: "pack",
@@ -43,4 +44,11 @@ test("a leaf runs with its arguments, and a usage error shows its help", async (
   expect(ran.at(-1)).toEqual(["dev", "design"]);
   await expect(dispatch(root, ["pack", "on"])).rejects.toThrow("Usage: paq pack on <pack>...");
   await expect(dispatch(root, ["pakc"])).rejects.toThrow("Unknown command: paq pakc");
+});
+
+test("--version and -v print the version", async () => {
+  const lines = captureLog();
+  await dispatch(root, ["--version"]);
+  await dispatch(root, ["-v"]);
+  expect(lines).toEqual(["1.2.3", "1.2.3"]);
 });

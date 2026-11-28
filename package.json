@@ -1,9 +1,19 @@
 {
-  "name": "paq",
-  "private": true,
+  "name": "paq-cli",
+  "version": "0.1.0",
+  "description": "Packs of skills, agents, rules, hooks and mods for Claude Code and Codex, turned on per user or per project.",
+  "keywords": ["claude-code", "codex", "agents", "skills", "cli", "ai"],
+  "homepage": "https://github.com/madgtroy1/paq#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/madgtroy1/paq.git" },
+  "bugs": "https://github.com/madgtroy1/paq/issues",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "paq": "cli/paq.ts"
+  },
+  "files": ["cli", "!cli/**/*.test.ts", "skill"],
+  "engines": {
+    "bun": ">=1.2"
   },
   "scripts": {
     "test": "bun test",

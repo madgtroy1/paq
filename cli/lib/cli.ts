@@ -3,6 +3,7 @@ import { bold, dim, visibleLength } from "./style";
 export type Command = {
   name: string;
   summary: string;
+  version?: string;
   args?: string;
   run?: (args: string[]) => Promise<void>;
   commands?: Command[];
@@ -31,12 +32,13 @@ export function help(command: Command, path: string): string {
     command.summary,
     `${bold("Usage:")} ${path} <command>`,
     `${bold("Commands:")}\n${table(rows)}`,
-    dim(`Run \`${path} <command> help\` for details.`),
+    dim(`Run \`${path} <command> help\` for details.${command.version ? ` \`${path} --version\` prints the version.` : ""}`),
   ].join("\n\n");
 }
 
 export async function dispatch(command: Command, args: string[], path = command.name): Promise<void> {
   const [first, ...rest] = args;
+  if (command.version && (first === "--version" || first === "-v")) return console.log(command.version);
   if (command.commands) {
     if (first === undefined || helpWords.has(first)) return console.log(help(command, path));
     const sub = command.commands.find((candidate) => candidate.name === first);
