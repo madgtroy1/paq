@@ -1,16 +1,38 @@
-# paq
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.gif">
+    <img src="assets/logo-light.gif" alt="paq" width="248">
+  </picture>
+</p>
 
-Packs of skills, agents, rules, hooks and mods for Claude Code and Codex. A pack is a domain (dev, design, video…); turn it on for every session or for one project, and the agents get all of it. Turn it off and none of it is loaded.
+<p align="center">
+  <b>Packs for agents, quickly.</b><br>
+  Skills, agents, rules, hooks and mods for Claude Code and Codex, grouped into packs you turn on for every session or for one project.
+</p>
+
+<p align="center">
+  <a href="https://www.npmjs.com/package/paq-cli"><img src="https://img.shields.io/npm/v/paq-cli" alt="npm"></a>
+  <a href="https://github.com/madgtroy1/paq/actions/workflows/ci.yml"><img src="https://github.com/madgtroy1/paq/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
+
+<p align="center"><img src="demo/demo.gif" alt="paq list, paq on, paq skill find and paq doctor in a terminal" width="800"></p>
+
+A pack is a domain: dev, design, video… Turn it on and every agent session gets its skills, agents, rules and hooks. Turn it off and none of it is loaded. One packs folder, versioned with git, feeds Claude Code, Codex and OpenCode on macOS, Linux and Windows.
 
 ## Install
 
+paq runs on [Bun](https://bun.sh).
+
 ```bash
-git clone https://github.com/madgtroy1/paq ~/Developer/paq && ~/Developer/paq/install.sh
-paq init ~/Developer/packs   # create a packs folder, or register an existing one
-paq install                  # link it into ~/.claude, ~/.codex and ~/.agents
+bun add -g paq-cli             # or: npm i -g paq-cli
+paq init ~/Developer/packs     # create a packs folder, or register an existing one
+paq install                    # link it into ~/.claude, ~/.codex and ~/.agents
 ```
 
-On Windows, run `install.ps1` instead of `install.sh`. Packs with agents need Developer Mode there (Settings > System > For developers).
+The latest `main`, from source: `bun add -g github:madgtroy1/paq`. Packs with agents need Developer Mode on Windows (Settings > System > For developers).
+
+Try the example pack: `paq add madgtroy1/paq/examples/hello`, then `paq on hello`.
 
 ## Use
 
@@ -34,6 +56,7 @@ paq skill untrack name         # keep a skill as yours, without upstream updates
 paq skill adopt                # file skills another tool installed into a pack
 paq sync                       # pull updates of tracked packs and skills; --verbose shows npx output
 paq doctor                     # check everything, with a fix for each problem
+paq --version
 ```
 
 Changes apply to the next agent session. Agents learn paq from a rule paq writes in `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`, and from the `paq` skill it always links.
@@ -80,3 +103,7 @@ paq keeps the projects it manages in `~/.agents/projects.json`, so every command
 OpenCode reads the same skills from `~/.agents/skills` and the same rules from `~/.claude/CLAUDE.md`, as long as `~/.config/opencode/AGENTS.md` does not exist.
 
 paq writes its rules between `<!-- paq:start -->` and `<!-- paq:end -->` in `~/.claude/CLAUDE.md` and `~/.codex/AGENTS.md`. `~/.claude/settings.json` stays yours: paq only registers its plugins there through `claude plugin install`. Files it replaces are moved to `~/.agents/backup/` first. Settings live in `~/.agents/paq.json`.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Released under the [MIT license](LICENSE).
