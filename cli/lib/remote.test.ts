@@ -55,6 +55,13 @@ test("a pack is copied from its source, tracked, and updated by sync", async () 
   expect(await readFile(join(paths.packs, "video", "skills", "editing", "SKILL.md"), "utf8")).toBe("v2");
 });
 
+test("a pack is found at any path the source names", async () => {
+  await write(join(source, "examples", "hello", "pack.json"), JSON.stringify({ description: "hello" }));
+  await commit("example");
+  expect(await addPack(paths, source, { pack: "examples/hello" })).toMatchObject({ name: "hello" });
+  expect((await readPackLock(paths)).packs.hello?.path).toBe("examples/hello");
+});
+
 test("adding asks for a pack when the source has several, and never overwrites one", async () => {
   await expect(addPack(paths, source)).rejects.toThrow("Several packs there, name one: ios, video.");
   await expect(addPack(paths, source, { pack: "tv" })).rejects.toThrow("No pack tv there");

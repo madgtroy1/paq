@@ -26,6 +26,7 @@ async function packsIn(folder: string): Promise<string[]> {
 }
 
 async function locate(folder: string, wanted: string | null): Promise<string> {
+  if (wanted && (await exists(join(folder, wanted, "pack.json")))) return wanted;
   const found = await packsIn(folder);
   const match = wanted ? found.find((path) => path === wanted || path === `packs/${wanted}`) : found.length === 1 ? found[0] : undefined;
   if (match !== undefined) return match;
