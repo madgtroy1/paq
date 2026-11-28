@@ -46,7 +46,7 @@ paq off ios
 paq select                     # choose the active packs in a checklist
 paq new video "Edit and publish short videos"
 paq delete ios                 # turn it off, untrack its skills, remove its folder
-paq add madgtroy1/packs/video  # copy someone's pack from GitHub (or a git URL, a folder) and track it
+paq add madgtroy1/paq/examples/hello  # copy someone's pack from GitHub (or a git URL, a folder) and track it
 paq untrack video              # keep a pack as yours, without updates from its source
 paq skill find logo            # search every pack by name and description
 paq skill list [pack]          # what each skill does and who can invoke it; --source, --issues for maintenance
