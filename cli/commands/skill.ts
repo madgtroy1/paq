@@ -119,7 +119,7 @@ export const skill: Command = {
     },
     {
       name: "add",
-      args: "<owner/repo | url> [--skill <name>] [--pack <pack>]",
+      args: "<owner/repo | url> [--skill <name>] [--pack <pack>] [--verbose]",
       summary: "Install a skill from GitHub into a pack and track its upstream.",
       run: add,
     },

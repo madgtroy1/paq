@@ -51,7 +51,7 @@ paq add madgtroy1/packs/video  # copy someone's pack from GitHub (or a git URL, 
 paq untrack video              # keep a pack as yours, without updates from its source
 paq skill find logo            # search every pack by name and description
 paq skill list [pack]          # what each skill does and who can invoke it; --source, --issues for maintenance
-paq skill add owner/repo --skill name --pack design
+paq skill add owner/repo --skill name --pack design   # --verbose shows npx output
 paq skill untrack name         # keep a skill as yours, without upstream updates
 paq skill adopt                # file skills another tool installed into a pack
 paq sync                       # pull updates of tracked packs and skills; --verbose shows npx output
