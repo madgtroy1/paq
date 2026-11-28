@@ -1,6 +1,6 @@
-import { cp, exists, mkdtemp, rm } from "node:fs/promises";
+import { cp, exists, mkdtemp, readdir, readFile, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, isAbsolute, join, resolve } from "node:path";
+import { basename, isAbsolute, join, relative, resolve } from "node:path";
 import type { Paths } from "./paths";
 import { tryCapture } from "./run";
 
@@ -34,7 +34,44 @@ async function locate(folder: string, wanted: string | null): Promise<string> {
   throw new Error(wanted ? `No pack ${wanted} there. Packs found: ${names}.` : `Several packs there, name one: ${names}.`);
 }
 
+async function contentHash(folder: string): Promise<string> {
+  const files = (await readdir(folder, { recursive: true, withFileTypes: true }))
+    .filter((entry) => entry.isFile())
+    .map((entry) => join(entry.parentPath, entry.name))
+    .filter((file) => !relative(folder, file).split(/[\\/]/).includes(".git"))
+    .sort();
+  const hasher = new Bun.CryptoHasher("sha1");
+  for (const file of files) hasher.update(relative(folder, file).replaceAll("\\", "/")).update(await readFile(file));
+  return hasher.digest("hex");
+}
+
+// A local folder is a git repo root (cloned), a folder inside a repo (its repo is cloned and the pack read
+// at the folder's path), or a plain folder (copied, with a content hash in place of a commit).
+async function fetchFolder<T>(source: PackSource, use: (fetched: Fetched) => Promise<T>): Promise<{ value: T } | null> {
+  if (!isAbsolute(source.url) || (await exists(join(source.url, ".git")))) return null;
+  const folder = await realpath(source.url);
+  const top = await tryCapture(["git", "-C", folder, "rev-parse", "--show-toplevel"]);
+  if (top.ok) {
+    const inner = relative(await realpath(top.output.trim()), folder).replaceAll("\\", "/");
+    const path = source.path ? `${inner}/${source.path}` : inner;
+    const value = await fetchPack({ ...source, url: top.output.trim(), path }, (fetched) =>
+      use({ ...fetched, path: fetched.path === inner ? "" : fetched.path.slice(inner.length + 1) }),
+    );
+    return { value };
+  }
+  const copy = await mkdtemp(join(tmpdir(), "paq-pack-"));
+  try {
+    await cp(folder, copy, { recursive: true, filter: (file) => basename(file) !== ".git" });
+    const path = await locate(copy, source.path);
+    return { value: await use({ dir: join(copy, path), path, commit: await contentHash(join(copy, path)) }) };
+  } finally {
+    await rm(copy, { recursive: true, force: true });
+  }
+}
+
 export async function fetchPack<T>(source: PackSource, use: (fetched: Fetched) => Promise<T>): Promise<T> {
+  const local = await fetchFolder(source, use);
+  if (local) return local.value;
   const folder = await mkdtemp(join(tmpdir(), "paq-pack-"));
   try {
     const branch = source.ref ? ["--branch", source.ref] : [];
@@ -77,7 +114,7 @@ export async function addPack(paths: Paths, source: string, options: { pack?: st
     if (await exists(destination)) throw new Error(`A pack named ${name} already exists; pick another name with --as.`);
     await installPack(dir, destination);
     const lock = await readPackLock(paths);
-    lock.packs[name] = { source, path, commit };
+    lock.packs[name] = { source: isAbsolute(parsed.url) ? parsed.url : source, path, commit };
     await writePackLock(paths, lock);
     return { name, commit };
   });

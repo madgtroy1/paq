@@ -70,3 +70,26 @@ test("adding asks for a pack when the source has several, and never overwrites o
   await addPack(paths, source, { pack: "video", as: "clips" });
   expect(Object.keys((await readPackLock(paths)).packs)).toEqual(["clips", "video"]);
 });
+
+test("a plain folder is copied, and sync copies it again when its content changes", async () => {
+  const folder = join(home, "loose", "hello");
+  await write(join(folder, "pack.json"), JSON.stringify({ description: "hello" }));
+  await write(join(folder, "skills", "hi", "SKILL.md"), "v1");
+  expect(await addPack(paths, folder)).toMatchObject({ name: "hello" });
+  expect(await readFile(join(paths.packs, "hello", "skills", "hi", "SKILL.md"), "utf8")).toBe("v1");
+
+  expect(await updatePacks(paths)).toEqual([]);
+  await write(join(folder, "skills", "hi", "SKILL.md"), "v2");
+  expect(await updatePacks(paths)).toEqual(["hello"]);
+  expect(await readFile(join(paths.packs, "hello", "skills", "hi", "SKILL.md"), "utf8")).toBe("v2");
+});
+
+test("a folder inside a repo is read from the repo at that path and follows its commits", async () => {
+  expect(await addPack(paths, join(source, "packs", "video"))).toMatchObject({ name: "video" });
+  expect(await readFile(join(paths.packs, "video", "skills", "editing", "SKILL.md"), "utf8")).toBe("v1");
+
+  await write(join(source, "packs", "video", "skills", "editing", "SKILL.md"), "v2");
+  await commit("update");
+  expect(await updatePacks(paths)).toEqual(["video"]);
+  expect(await readFile(join(paths.packs, "video", "skills", "editing", "SKILL.md"), "utf8")).toBe("v2");
+});
