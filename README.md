@@ -11,7 +11,6 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/paq-cli"><img src="https://img.shields.io/npm/v/paq-cli" alt="npm"></a>
   <a href="https://github.com/madgtroy1/paq/actions/workflows/ci.yml"><img src="https://github.com/madgtroy1/paq/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
@@ -25,12 +24,12 @@ A pack is a domain: dev, design, video… Turn it on and every agent session get
 paq runs on [Bun](https://bun.sh).
 
 ```bash
-bun add -g paq-cli             # or: npm i -g paq-cli
+bun add -g github:madgtroy1/paq
 paq init ~/Developer/packs     # create a packs folder, or register an existing one
 paq install                    # link it into ~/.claude, ~/.codex and ~/.agents
 ```
 
-The latest `main`, from source: `bun add -g github:madgtroy1/paq`. Packs with agents need Developer Mode on Windows (Settings > System > For developers).
+Run the same command again to update. Packs with agents need Developer Mode on Windows (Settings > System > For developers).
 
 Try the example pack: `paq add madgtroy1/paq/examples/hello`, then `paq on hello`.
 
