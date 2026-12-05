@@ -1,3 +1,4 @@
+import { apply } from "../lib/apply";
 import type { Command } from "../lib/cli";
 import { pullLock, pushLock } from "../lib/lock";
 import { listPacks } from "../lib/packs";
@@ -29,6 +30,7 @@ async function syncSkills(args: string[]): Promise<void> {
   const ok = verbose ? await run(update) : (await tryCapture(update)).ok;
   await pushLock(paths);
   await adopt([]);
+  await apply(paths);
   await runSetup((await listPacks(paths)).filter((pack) => pack.active));
 
   const changed = await changedSkills(paths.root);
